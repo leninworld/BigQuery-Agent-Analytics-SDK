@@ -61,6 +61,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   missing-text `error_message` (`""`, `null`, `nan` and so on, trimmed and
   case-insensitive) is not an error, and a NULL `event_type` or `status`
   no longer drops a row from both the error and the no-error filter (#623).
+- `deploy/python_udf/register.sql` now has the same `bqaa_is_error_event`
+  and `bqaa_tool_outcome` bodies as the generated UDFs
+  (`udf_sql_templates.py`): a blank or missing-text `error_message` is not
+  an error, and `bqaa_tool_outcome` no longer raises on a `pd.NA` status.
+  Re-register the UDFs from the file to pick this up. The continuous queries
+  `bigtable_dashboard.sql`, `session_scoring.sql`, `pubsub_alerting.sql`,
+  `realtime_error_analysis.sql` and `examples/continuous_query_alerting.sql`
+  use the same missing-text test instead of `error_message IS NOT NULL`, so a
+  blank or placeholder message alone no longer makes a row alert or count as
+  an error: the alerting queries still keep `TOOL_ERROR` rows and rows with
+  status `ERROR`, while `is_error` still counts any `*_ERROR` event type;
+  restart them to pick this up. For sink consumers, each check in `is_error`
+  in `bigtable_dashboard.sql` and `session_scoring.sql` now counts a missing
+  `event_type` or `status` as FALSE, so `is_error` reports FALSE rather than
+  NULL when no error condition matches, as the SDK predicate does (#623).
 - The `Span.has_error`/`is_error`, `udf_kernels.is_error_event` and
   `tool_outcome`, `label_failed_session_spans`, and EvalBench
   `classify_sessions` paths no longer count or raise on nullable/non-string
