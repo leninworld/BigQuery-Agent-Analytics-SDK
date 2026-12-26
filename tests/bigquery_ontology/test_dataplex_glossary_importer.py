@@ -3695,6 +3695,12 @@ def test_masked_link_ends_are_reported_not_imported(masked):
         ),
         _link("blank-second", _SYNONYM, _ref("churn"), FakeEntryReference("")),
         _link(
+            "blank-name-masked-path",
+            _DEFINITION,
+            _ref("churn"),
+            FakeEntryReference("", "*"),
+        ),
+        _link(
             "blank-whitespace",
             _RELATED,
             _ref("churn"),
